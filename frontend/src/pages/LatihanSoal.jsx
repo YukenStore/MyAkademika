@@ -20,6 +20,7 @@ import {
 } from '../utils/activityTracker';
 import { getCharacterAvatar } from '../utils/characterAvatars';
 import { formatMath, hasVisibleContent } from '../utils/mathRenderer';
+import { showConfirmDialog } from '../utils/confirmDialog';
 import {
   BookOpen,
   Calculator,
@@ -603,14 +604,23 @@ const LatihanSoal = () => {
                 <span className="text-blue-300/50">/</span>
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={async () => {
                     if (
                       activeLatihan &&
                       !isFinished &&
-                      Object.keys(userAnswers).length > 0 &&
-                      !window.confirm('Yakin ingin kembali ke peta latihan? Jawaban latihan ini belum disimpan.')
+                      Object.keys(userAnswers).length > 0
                     ) {
-                      return;
+                      const confirmed = await showConfirmDialog({
+                        title: 'Keluar dari Latihan?',
+                        message: 'Yakin ingin kembali ke peta latihan?',
+                        warningNote:
+                          'Jawaban yang sudah kamu isi pada sesi latihan ini belum tersimpan.',
+                        confirmText: 'Ya, Keluar',
+                        cancelText: 'Lanjutkan Latihan',
+                        variant: 'warning',
+                        icon: 'exit',
+                      });
+                      if (!confirmed) return;
                     }
                     setActiveLatihan(null);
                     setSearchQuery('');
@@ -635,14 +645,20 @@ const LatihanSoal = () => {
           </div>
 
           <button
-            onClick={() => {
+            onClick={async () => {
               if (activeLatihan) {
-                if (
-                  !isFinished &&
-                  Object.keys(userAnswers).length > 0 &&
-                  !window.confirm('Yakin ingin kembali ke peta latihan? Jawaban latihan ini belum disimpan.')
-                ) {
-                  return;
+                if (!isFinished && Object.keys(userAnswers).length > 0) {
+                  const confirmed = await showConfirmDialog({
+                    title: 'Keluar dari Latihan?',
+                    message: 'Yakin ingin kembali ke peta latihan?',
+                    warningNote:
+                      'Jawaban yang sudah kamu isi pada sesi latihan ini belum tersimpan.',
+                    confirmText: 'Ya, Keluar',
+                    cancelText: 'Lanjutkan Latihan',
+                    variant: 'warning',
+                    icon: 'exit',
+                  });
+                  if (!confirmed) return;
                 }
                 setActiveLatihan(null);
                 refreshActivity();
@@ -1269,26 +1285,42 @@ const LatihanSoal = () => {
                             </button>
                           ) : (
                             <button
-                              onClick={() => {
+                              onClick={async () => {
+                                const total = activeLatihan.soal.length;
                                 const answered = activeLatihan.soal.filter((q, idx) =>
                                   isQuestionAnswered(q, userAnswers[idx])
                                 ).length;
-                                const unanswered = activeLatihan.soal.length - answered;
+                                const unanswered = total - answered;
 
-                                if (unanswered > 0) {
-                                  if (
-                                    window.confirm(
-                                      `Masih ada ${unanswered} soal yang belum dijawab.\n\nSoal yang belum dijawab akan dihitung salah dan memengaruhi perolehan bintang serta EXP.\n\nTetap mau kumpulkan sekarang?`
-                                    )
-                                  ) {
-                                    handleFinishQuiz();
-                                  }
-                                } else {
-                                  if (
-                                    window.confirm('Yakin mau kumpulkan jawaban latihan sekarang?')
-                                  ) {
-                                    handleFinishQuiz();
-                                  }
+                                const confirmed =
+                                  unanswered > 0
+                                    ? await showConfirmDialog({
+                                        title: 'Masih Ada Soal Belum Dijawab',
+                                        message: `Masih ada ${unanswered} soal yang belum kamu jawab. Tetap mau kumpulkan jawaban latihan sekarang?`,
+                                        warningNote:
+                                          'Soal yang belum dijawab akan dihitung salah dan memengaruhi perolehan bintang serta EXP.',
+                                        stats: { answered, total, unanswered },
+                                        confirmText: 'Tetap Kumpulkan',
+                                        cancelText: 'Periksa Soal Lagi',
+                                        variant: 'warning',
+                                        icon: 'warning',
+                                      })
+                                    : await showConfirmDialog({
+                                        title: 'Kumpulkan Jawaban Latihan?',
+                                        message:
+                                          'Semua soal sudah terisi dengan lengkap. Yakin ingin mengumpulkan jawaban latihan sekarang?',
+                                        stats: { answered, total, unanswered: 0 },
+                                        confirmText: 'Ya, Kumpulkan',
+                                        cancelText: 'Cek Ulang',
+                                        variant:
+                                          selectedSubject === 'matematika'
+                                            ? 'rose'
+                                            : 'emerald',
+                                        icon: 'submit',
+                                      });
+
+                                if (confirmed) {
+                                  handleFinishQuiz();
                                 }
                               }}
                               className={`px-4 py-2 rounded-lg text-white text-xs font-semibold transition-all duration-300 cursor-pointer ${

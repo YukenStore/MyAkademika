@@ -5,6 +5,7 @@ import { isAdminUser, ADMIN_EMAILS } from '../config/adminConfig';
 import Navbar from '../components/Navbar';
 import RichTextEditor from '../components/RichTextEditor';
 import { hasVisibleContent } from '../utils/mathRenderer';
+import { showConfirmDialog } from '../utils/confirmDialog';
 import { PUSMENDIK_MATERI } from '../data/pusmendikData';
 import { PUSMENDIK_LATIHAN } from '../data/latihanData';
 import { PUSMENDIK_TRYOUT } from '../data/tryoutData';
@@ -299,15 +300,19 @@ const AdminPanel = () => {
   // Hapus Mapel Kustom
   const handleDeleteCustomSubject = async (subj) => {
     if (!subj || subj.isDefault) return;
-    if (
-      !window.confirm(
-        `Hapus mata pelajaran "${subj.title}" dari daftar ${
-          subj.category === 'wajib' ? 'Mapel Wajib' : 'Mapel Pilihan'
-        }?`
-      )
-    ) {
-      return;
-    }
+    const confirmed = await showConfirmDialog({
+      title: 'Hapus Mata Pelajaran?',
+      message: `Hapus mata pelajaran "${subj.title}" dari daftar ${
+        subj.category === 'wajib' ? 'Mapel Wajib' : 'Mapel Pilihan'
+      }?`,
+      warningNote:
+        'Materi dan latihan soal yang tersimpan pada mata pelajaran kustom ini tidak akan tampil lagi.',
+      confirmText: 'Ya, Hapus Mapel',
+      cancelText: 'Batal',
+      variant: 'danger',
+      icon: 'delete',
+    });
+    if (!confirmed) return;
 
     try {
       setIsSaving(true);
@@ -464,11 +469,21 @@ const AdminPanel = () => {
       materiForm.id
     );
 
-    const confirmMsg = isDefault
-      ? `Kembalikan materi "${materiForm.judul}" ke isi default awal?`
-      : `Hapus materi tambahan "${materiForm.judul}"?`;
+    const confirmed = await showConfirmDialog({
+      title: isDefault ? 'Reset Materi ke Default?' : 'Hapus Materi Tambahan?',
+      message: isDefault
+        ? `Kembalikan materi "${materiForm.judul}" ke isi default bawaan awal?`
+        : `Hapus materi tambahan "${materiForm.judul}" dari daftar materi?`,
+      warningNote: isDefault
+        ? 'Seluruh perubahan kustom pada materi ini akan digantikan oleh versi bawaan.'
+        : 'Tindakan ini akan menghapus materi tambahan beserta kuisnya.',
+      confirmText: isDefault ? 'Ya, Reset Default' : 'Ya, Hapus Materi',
+      cancelText: 'Batal',
+      variant: isDefault ? 'warning' : 'danger',
+      icon: isDefault ? 'reset' : 'delete',
+    });
 
-    if (!window.confirm(confirmMsg)) return;
+    if (!confirmed) return;
 
     try {
       setIsSaving(true);
@@ -694,11 +709,23 @@ const AdminPanel = () => {
       latihanForm.level
     );
 
-    const confirmMsg = isDefault
-      ? `Kembalikan ${latihanForm.namaLevel} ke soal-soal default awal?`
-      : `Hapus ${latihanForm.namaLevel} tambahan ini?`;
+    const confirmed = await showConfirmDialog({
+      title: isDefault
+        ? 'Reset Level Latihan ke Default?'
+        : 'Hapus Level Latihan?',
+      message: isDefault
+        ? `Kembalikan ${latihanForm.namaLevel} ke soal-soal default bawaan awal?`
+        : `Hapus ${latihanForm.namaLevel} tambahan ini dari daftar latihan?`,
+      warningNote: isDefault
+        ? 'Seluruh perubahan kustom pada level latihan ini akan dikembalikan ke versi bawaan.'
+        : 'Seluruh butir soal pada level tambahan ini akan dihapus.',
+      confirmText: isDefault ? 'Ya, Reset Default' : 'Ya, Hapus Level',
+      cancelText: 'Batal',
+      variant: isDefault ? 'warning' : 'danger',
+      icon: isDefault ? 'reset' : 'delete',
+    });
 
-    if (!window.confirm(confirmMsg)) return;
+    if (!confirmed) return;
 
     try {
       setIsSaving(true);
@@ -1004,11 +1031,23 @@ const AdminPanel = () => {
       tryoutForm.nomorPaket
     );
 
-    const confirmMsg = isDefault
-      ? `Kembalikan ${tryoutForm.namaPaket} ke soal-soal tryout default awal?`
-      : `Hapus ${tryoutForm.namaPaket} tambahan ini?`;
+    const confirmed = await showConfirmDialog({
+      title: isDefault
+        ? 'Reset Paket Tryout ke Default?'
+        : 'Hapus Paket Tryout?',
+      message: isDefault
+        ? `Kembalikan ${tryoutForm.namaPaket} ke soal-soal tryout default bawaan awal?`
+        : `Hapus ${tryoutForm.namaPaket} tambahan ini dari daftar paket tryout?`,
+      warningNote: isDefault
+        ? 'Seluruh perubahan kustom pada paket tryout ini akan dikembalikan ke versi bawaan.'
+        : 'Seluruh butir soal pada paket tambahan ini akan dihapus.',
+      confirmText: isDefault ? 'Ya, Reset Default' : 'Ya, Hapus Paket',
+      cancelText: 'Batal',
+      variant: isDefault ? 'warning' : 'danger',
+      icon: isDefault ? 'reset' : 'delete',
+    });
 
-    if (!window.confirm(confirmMsg)) return;
+    if (!confirmed) return;
 
     try {
       setIsSaving(true);
@@ -2336,14 +2375,19 @@ const AdminPanel = () => {
                                   {latihanForm.soal.length > 1 && (
                                     <button
                                       type="button"
-                                      onClick={(e) => {
+                                      onClick={async (e) => {
                                         e.stopPropagation();
-                                        if (
-                                          !window.confirm(
-                                            `Hapus Soal #${qIdx + 1}?`
-                                          )
-                                        )
-                                          return;
+                                        const confirmed = await showConfirmDialog({
+                                          title: `Hapus Soal #${qIdx + 1}?`,
+                                          message: `Yakin ingin menghapus butir Soal #${qIdx + 1} dari ${latihanForm.namaLevel}?`,
+                                          warningNote:
+                                            'Jangan lupa klik "Simpan Level Latihan" agar perubahan tersimpan ke database.',
+                                          confirmText: 'Ya, Hapus Soal',
+                                          cancelText: 'Batal',
+                                          variant: 'danger',
+                                          icon: 'delete',
+                                        });
+                                        if (!confirmed) return;
                                         const nextSoal =
                                           latihanForm.soal.filter(
                                             (_, i) => i !== qIdx
@@ -3168,14 +3212,19 @@ const AdminPanel = () => {
                                   {tryoutForm.soal.length > 1 && (
                                     <button
                                       type="button"
-                                      onClick={(e) => {
+                                      onClick={async (e) => {
                                         e.stopPropagation();
-                                        if (
-                                          !window.confirm(
-                                            `Hapus Soal Tryout #${qIdx + 1}?`
-                                          )
-                                        )
-                                          return;
+                                        const confirmed = await showConfirmDialog({
+                                          title: `Hapus Soal Tryout #${qIdx + 1}?`,
+                                          message: `Yakin ingin menghapus butir Soal #${qIdx + 1} dari ${tryoutForm.namaPaket}?`,
+                                          warningNote:
+                                            'Jangan lupa klik "Simpan Paket Tryout" agar perubahan tersimpan ke database.',
+                                          confirmText: 'Ya, Hapus Soal',
+                                          cancelText: 'Batal',
+                                          variant: 'danger',
+                                          icon: 'delete',
+                                        });
+                                        if (!confirmed) return;
                                         const nextSoal = tryoutForm.soal.filter(
                                           (_, i) => i !== qIdx
                                         );

@@ -10,6 +10,7 @@ import {
   triggerGuestRestrictionModal,
 } from '../utils/activityTracker';
 import { formatMath, hasVisibleContent } from '../utils/mathRenderer';
+import { showConfirmDialog } from '../utils/confirmDialog';
 import {
   BookOpen,
   Calculator,
@@ -483,16 +484,20 @@ const Tryout = () => {
     }
   };
 
-  const handleBackNavigation = () => {
+  const handleBackNavigation = async () => {
     if (activePackage) {
       if (isExamRunning && !isFinished) {
-        if (
-          !window.confirm(
-            'Tryout masih berjalan. Kalau keluar sekarang, jawabanmu belum tersimpan. Yakin mau balik ke daftar paket?'
-          )
-        ) {
-          return;
-        }
+        const confirmed = await showConfirmDialog({
+          title: 'Keluar dari Tryout?',
+          message: 'Yakin mau kembali ke daftar paket tryout?',
+          warningNote:
+            'Tryout masih berjalan. Kalau keluar sekarang, progres dan jawabanmu pada sesi ini tidak tersimpan.',
+          confirmText: 'Ya, Keluar',
+          cancelText: 'Lanjutkan Tryout',
+          variant: 'warning',
+          icon: 'exit',
+        });
+        if (!confirmed) return;
       }
       setActivePackage(null);
       setIsExamRunning(false);
@@ -516,15 +521,19 @@ const Tryout = () => {
         <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
           <div className="flex items-center space-x-1.5 sm:space-x-2 text-xs text-blue-200 flex-wrap">
             <button
-              onClick={() => {
+              onClick={async () => {
                 if (isExamRunning && !isFinished) {
-                  if (
-                    !window.confirm(
-                      'Tryout masih berjalan. Kalau keluar sekarang, progresmu akan hilang. Yakin mau balik ke Dashboard?'
-                    )
-                  ) {
-                    return;
-                  }
+                  const confirmed = await showConfirmDialog({
+                    title: 'Keluar ke Dashboard?',
+                    message: 'Yakin mau meninggalkan halaman tryout dan kembali ke Dashboard?',
+                    warningNote:
+                      'Tryout masih berjalan. Kalau keluar sekarang, progres dan jawabanmu akan hilang.',
+                    confirmText: 'Ya, Keluar',
+                    cancelText: 'Lanjutkan Tryout',
+                    variant: 'warning',
+                    icon: 'exit',
+                  });
+                  if (!confirmed) return;
                 }
                 navigate('/dashboard');
               }}
@@ -535,15 +544,19 @@ const Tryout = () => {
             </button>
             <span className="text-blue-300/50">/</span>
             <button
-              onClick={() => {
+              onClick={async () => {
                 if (isExamRunning && !isFinished) {
-                  if (
-                    !window.confirm(
-                      'Tryout masih berjalan. Yakin mau balik ke pilihan mata pelajaran?'
-                    )
-                  ) {
-                    return;
-                  }
+                  const confirmed = await showConfirmDialog({
+                    title: 'Keluar dari Tryout?',
+                    message: 'Yakin mau kembali ke pilihan mata pelajaran tryout?',
+                    warningNote:
+                      'Tryout masih berjalan. Jawaban yang sudah kamu isi tidak akan tersimpan.',
+                    confirmText: 'Ya, Keluar',
+                    cancelText: 'Lanjutkan Tryout',
+                    variant: 'warning',
+                    icon: 'exit',
+                  });
+                  if (!confirmed) return;
                 }
                 setSelectedSubject(null);
                 setActivePackage(null);
@@ -559,15 +572,19 @@ const Tryout = () => {
               <>
                 <span className="text-blue-300/50">/</span>
                 <button
-                  onClick={() => {
+                  onClick={async () => {
                     if (isExamRunning && !isFinished) {
-                      if (
-                        !window.confirm(
-                          'Tryout masih berjalan. Yakin mau keluar ke daftar paket?'
-                        )
-                      ) {
-                        return;
-                      }
+                      const confirmed = await showConfirmDialog({
+                        title: 'Keluar dari Tryout?',
+                        message: 'Yakin mau keluar ke daftar paket tryout?',
+                        warningNote:
+                          'Tryout masih berjalan. Jawaban yang sudah kamu isi tidak akan tersimpan.',
+                        confirmText: 'Ya, Keluar',
+                        cancelText: 'Lanjutkan Tryout',
+                        variant: 'warning',
+                        icon: 'exit',
+                      });
+                      if (!confirmed) return;
                     }
                     setActivePackage(null);
                     setIsExamRunning(false);
@@ -1344,28 +1361,38 @@ const Tryout = () => {
                             </button>
                           ) : (
                             <button
-                              onClick={() => {
+                              onClick={async () => {
+                                const total = activePackage.soal.length;
                                 const answered = activePackage.soal.filter((q, idx) =>
                                   isTryoutQuestionAnswered(q, userAnswers[idx])
                                 ).length;
-                                const unanswered = activePackage.soal.length - answered;
+                                const unanswered = total - answered;
 
-                                if (unanswered > 0) {
-                                  if (
-                                    window.confirm(
-                                      `Masih ada ${unanswered} soal yang belum dijawab.\n\nKalau belum semua soal diisi (${activePackage.soal.length}/${activePackage.soal.length}), kamu tidak akan mendapat EXP.\n\nTetap mau kumpulkan sekarang?`
-                                    )
-                                  ) {
-                                    handleFinishExam();
-                                  }
-                                } else {
-                                  if (
-                                    window.confirm(
-                                      'Semua soal sudah terisi! Yakin mau kumpulkan jawaban tryout sekarang?'
-                                    )
-                                  ) {
-                                    handleFinishExam();
-                                  }
+                                const confirmed =
+                                  unanswered > 0
+                                    ? await showConfirmDialog({
+                                        title: 'Masih Ada Soal Belum Dijawab',
+                                        message: `Masih ada ${unanswered} soal tryout yang belum kamu jawab. Tetap mau kumpulkan lembar jawaban sekarang?`,
+                                        warningNote: `Jika belum semua soal terisi (${total}/${total}), kamu tidak akan memperoleh EXP pada percobaan ini dan soal kosong dihitung salah.`,
+                                        stats: { answered, total, unanswered },
+                                        confirmText: 'Tetap Kumpulkan',
+                                        cancelText: 'Periksa Soal Lagi',
+                                        variant: 'warning',
+                                        icon: 'warning',
+                                      })
+                                    : await showConfirmDialog({
+                                        title: 'Kumpulkan Lembar Jawaban Tryout?',
+                                        message:
+                                          'Semua soal sudah terisi dengan lengkap. Yakin ingin mengumpulkan jawaban tryout sekarang?',
+                                        stats: { answered, total, unanswered: 0 },
+                                        confirmText: 'Ya, Kumpulkan Ujian',
+                                        cancelText: 'Cek Ulang',
+                                        variant: 'amber',
+                                        icon: 'submit',
+                                      });
+
+                                if (confirmed) {
+                                  handleFinishExam();
                                 }
                               }}
                               className="px-4 py-2 min-h-[42px] rounded-xl text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer shadow-sm active:scale-95 flex items-center justify-center bg-[#C25E38] hover:bg-[#A94D2B]"

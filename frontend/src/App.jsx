@@ -16,6 +16,7 @@ import NavyBackground from './components/NavyBackground';
 import RewardModal from './components/RewardModal';
 import FantasyGachaModal from './components/FantasyGachaModal';
 import GuestRestrictedModal from './components/GuestRestrictedModal';
+import ConfirmDialog from './components/ConfirmDialog';
 
 function App() {
   return (
@@ -33,6 +34,8 @@ function App() {
             <FantasyGachaModal />
             {/* Modal Pembatasan Fitur untuk Akun Guest */}
             <GuestRestrictedModal />
+            {/* Modal Konfirmasi Kustom Global (Menggantikan pop-up bawaan browser) */}
+            <ConfirmDialog />
 
             <Routes>
           {/* Route Publik (Pengguna yang sudah login akan otomatis dialihkan ke /dashboard) */}

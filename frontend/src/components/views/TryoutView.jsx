@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PUSMENDIK_TRYOUT } from '../../data/tryoutData';
 import { recordTryout } from '../../utils/activityTracker';
+import { showConfirmDialog } from '../../utils/confirmDialog';
 import {
   BookOpen,
   Calculator,
@@ -453,8 +454,41 @@ const TryoutView = ({ isOpen, onClose }) =>
                           ) : null}
 
                           <button
-                            onClick={() => {
-                              if (window.confirm('Apakah Anda yakin ingin mengumpulkan lembar jawaban Tryout sekarang?')) {
+                            onClick={async () => {
+                              const total = activePackage.soal.length;
+                              const answered = Object.keys(userAnswers).filter(
+                                (k) =>
+                                  userAnswers[k] !== undefined &&
+                                  userAnswers[k] !== null &&
+                                  userAnswers[k] !== ''
+                              ).length;
+                              const unanswered = Math.max(0, total - answered);
+                              const confirmed = await showConfirmDialog({
+                                title:
+                                  unanswered > 0
+                                    ? 'Masih Ada Soal Belum Dijawab'
+                                    : 'Kumpulkan Lembar Jawaban Tryout?',
+                                message:
+                                  unanswered > 0
+                                    ? `Masih ada ${unanswered} soal yang belum dijawab. Tetap ingin mengumpulkan lembar jawaban Tryout sekarang?`
+                                    : 'Apakah kamu yakin ingin mengumpulkan lembar jawaban Tryout sekarang?',
+                                warningNote:
+                                  unanswered > 0
+                                    ? 'Soal yang belum dijawab akan dihitung salah.'
+                                    : '',
+                                stats: { answered, total, unanswered },
+                                confirmText:
+                                  unanswered > 0
+                                    ? 'Tetap Kumpulkan'
+                                    : 'Ya, Kumpulkan Ujian',
+                                cancelText:
+                                  unanswered > 0
+                                    ? 'Periksa Soal Lagi'
+                                    : 'Cek Ulang',
+                                variant: unanswered > 0 ? 'warning' : 'amber',
+                                icon: unanswered > 0 ? 'warning' : 'submit',
+                              });
+                              if (confirmed) {
                                 handleFinishExam();
                               }
                             }}
