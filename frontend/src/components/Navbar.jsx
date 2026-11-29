@@ -79,9 +79,9 @@ const Navbar = () => {
               className="flex items-center space-x-2 cursor-pointer flex-shrink-0 active:scale-95 transition-transform"
             >
               <img
-                src="/logo.png"
+                src="/logo.png?v=2"
                 alt="Logo MyAkademika"
-                className="h-12 sm:h-14 w-auto object-contain rounded-md"
+                className="w-9 h-9 sm:w-11 sm:h-11 object-contain"
               />
               <span className="font-bold text-sm sm:text-base text-slate-800 tracking-tight">
                 MyAkademika

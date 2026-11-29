@@ -123,13 +123,11 @@ const Login = () => {
       <div className="w-full max-w-md">
         {/* Brand Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center mb-3 p-2 bg-white rounded-2xl shadow-md border border-white/30">
-            <img
-              src="/logo.png"
-              alt="Logo MyAkademika"
-              className="h-9 sm:h-10 md:h-14 w-auto object-contain"
-            />
-          </div>
+          <img
+            src="/logo.png?v=2"
+            alt="Logo MyAkademika"
+            className="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-3 object-contain drop-shadow-md"
+          />
           <h1 className="text-2xl font-bold text-white tracking-tight drop-shadow-sm">
             Masuk ke MyAkademika
           </h1>

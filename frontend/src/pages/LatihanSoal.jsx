@@ -2052,75 +2052,80 @@ const LatihanSoal = () => {
                       <React.Fragment key={lvl.id}>
                         {/* Item Level Node */}
                         <div
-                          className={`relative flex flex-col items-center transition-all duration-300 ${offsetClass}`}
+                          className={`relative flex flex-col items-center transition-all duration-300 ${
+                            isCurrent ? 'pt-9' : ''
+                          } ${offsetClass}`}
                         >
-                          {/* Balon Tag Level Aktif Sekarang */}
-                          {isCurrent && (
-                            <div
-                              className={`absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full ${
-                                selectedSubject === 'matematika'
-                                  ? 'bg-[#881337] border-[#4C0519]'
-                                  : 'bg-[#047857] border-[#064E3B]'
-                              } text-white font-bold text-[11px] shadow-md flex items-center space-x-1.5 z-20 border animate-bounce select-none pointer-events-none transition-all duration-300`}
-                            >
-                              <Sparkles className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
-                              <span>Mulai di Sini</span>
+                          {/* Wrapper Tombol + Balon Tag Level Aktif */}
+                          <div className="relative inline-flex items-center justify-center">
+                            {/* Balon Tag Level Aktif Sekarang */}
+                            {isCurrent && (
                               <div
-                                className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-x-4 border-x-transparent border-t-[6px] ${
+                                className={`absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 rounded-full ${
                                   selectedSubject === 'matematika'
-                                    ? 'border-t-[#881337]'
-                                    : 'border-t-[#047857]'
-                                }`}
-                              />
-                            </div>
-                          )}
-
-                          {/* Tombol Lingkaran Interaktif Tactile 3D Node */}
-                          <button
-                            onClick={() => handleSelectLatihanCard(lvl, index)}
-                            className={`w-18 h-18 sm:w-20 sm:h-20 rounded-full flex flex-col items-center justify-center font-bold border-2 transition-all duration-300 cursor-pointer relative z-10 select-none group ${
-                              isCompleted
-                                ? selectedSubject === 'matematika'
-                                  ? 'bg-[#881337] border-[#4C0519] text-white shadow-[0_6px_0_0_#4C0519] hover:shadow-[0_7px_0_0_#4C0519] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#4C0519]'
-                                  : 'bg-[#047857] border-[#064E3B] text-white shadow-[0_6px_0_0_#064E3B] hover:shadow-[0_7px_0_0_#064E3B] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#064E3B]'
-                                : isCurrent
-                                ? selectedSubject === 'matematika'
-                                  ? 'bg-[#881337] border-[#4C0519] text-white shadow-[0_6px_0_0_#4C0519] hover:shadow-[0_7px_0_0_#4C0519] ring-4 ring-offset-2 ring-[#881337]/30 hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#4C0519]'
-                                  : 'bg-[#047857] border-[#064E3B] text-white shadow-[0_6px_0_0_#064E3B] hover:shadow-[0_7px_0_0_#064E3B] ring-4 ring-offset-2 ring-[#047857]/30 hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#064E3B]'
-                                : isUnlocked
-                                ? selectedSubject === 'matematika'
-                                  ? 'bg-white border-[#D8CDC2] text-[#261C14] shadow-[0_6px_0_0_#C5B8AC] hover:border-[#881337] hover:text-[#881337] hover:shadow-[0_7px_0_0_#4C0519] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#C5B8AC]'
-                                  : 'bg-white border-[#D8CDC2] text-[#261C14] shadow-[0_6px_0_0_#C5B8AC] hover:border-[#047857] hover:text-[#047857] hover:shadow-[0_7px_0_0_#064E3B] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#C5B8AC]'
-                                : 'bg-[#F2ECE4] border-[#E6DFD5] text-[#8C7E72] shadow-[0_5px_0_0_#D8CDC2] hover:bg-[#EAE2D8] hover:text-[#6E6258] hover:shadow-[0_6px_0_0_#C5B8AC] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#D8CDC2]'
-                            }`}
-                            title={`Latihan ${lvl.level}: ${lvl.subjudul || lvl.namaLevel} (${
-                              isCompleted ? 'Tuntas' : isUnlocked ? 'Terbuka' : 'Terkunci'
-                            })`}
-                          >
-                            {/* Ikon di dalam node */}
-                            {isCompleted ? (
-                              <Check className="w-8 h-8 stroke-[3] group-hover:scale-110 transition-transform" />
-                            ) : isCurrent ? (
-                              <Sparkles className="w-7 h-7 text-amber-300 group-hover:scale-110 transition-transform" />
-                            ) : isUnlocked ? (
-                              <div className="flex flex-col items-center group-hover:scale-105 transition-transform">
-                                <span className="text-xl font-black leading-none">{lvl.level}</span>
-                                <span className="text-[9px] font-bold uppercase opacity-75 mt-0.5">Soal</span>
-                              </div>
-                            ) : (
-                              <div className="flex flex-col items-center opacity-75 group-hover:opacity-100 transition-opacity">
-                                <Lock className="w-5 h-5 mb-0.5" />
-                                <span className="text-[9px] font-bold">{lvl.level}</span>
+                                    ? 'bg-[#881337] border-[#4C0519]'
+                                    : 'bg-[#047857] border-[#064E3B]'
+                                } text-white font-bold text-[11px] shadow-md flex items-center space-x-1.5 z-20 border animate-bounce select-none pointer-events-none transition-all duration-300`}
+                              >
+                                <Sparkles className="w-3.5 h-3.5 text-amber-300 fill-amber-300" />
+                                <span>Mulai di Sini</span>
+                                <div
+                                  className={`absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-0 h-0 border-x-4 border-x-transparent border-t-[6px] ${
+                                    selectedSubject === 'matematika'
+                                      ? 'border-t-[#881337]'
+                                      : 'border-t-[#047857]'
+                                  }`}
+                                />
                               </div>
                             )}
 
-                            {/* Badge Bintang jika Tuntas */}
-                            {isCompleted && (
-                              <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-amber-400 text-amber-950 border-2 border-white flex items-center justify-center text-xs font-black shadow-xs">
-                                ★
-                              </div>
-                            )}
-                          </button>
+                            {/* Tombol Lingkaran Interaktif Tactile 3D Node */}
+                            <button
+                              onClick={() => handleSelectLatihanCard(lvl, index)}
+                              className={`w-[76px] h-[76px] sm:w-20 sm:h-20 aspect-square flex-shrink-0 rounded-full flex flex-col items-center justify-center font-bold border-2 transition-all duration-300 cursor-pointer relative z-10 select-none group ${
+                                isCompleted
+                                  ? selectedSubject === 'matematika'
+                                    ? 'bg-[#881337] border-[#4C0519] text-white shadow-[0_6px_0_0_#4C0519] hover:shadow-[0_7px_0_0_#4C0519] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#4C0519]'
+                                    : 'bg-[#047857] border-[#064E3B] text-white shadow-[0_6px_0_0_#064E3B] hover:shadow-[0_7px_0_0_#064E3B] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#064E3B]'
+                                  : isCurrent
+                                  ? selectedSubject === 'matematika'
+                                    ? 'bg-[#881337] border-[#4C0519] text-white shadow-[0_6px_0_0_#4C0519] hover:shadow-[0_7px_0_0_#4C0519] ring-4 ring-offset-2 ring-[#881337]/30 hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#4C0519]'
+                                    : 'bg-[#047857] border-[#064E3B] text-white shadow-[0_6px_0_0_#064E3B] hover:shadow-[0_7px_0_0_#064E3B] ring-4 ring-offset-2 ring-[#047857]/30 hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#064E3B]'
+                                  : isUnlocked
+                                  ? selectedSubject === 'matematika'
+                                    ? 'bg-white border-[#D8CDC2] text-[#261C14] shadow-[0_6px_0_0_#C5B8AC] hover:border-[#881337] hover:text-[#881337] hover:shadow-[0_7px_0_0_#4C0519] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#C5B8AC]'
+                                    : 'bg-white border-[#D8CDC2] text-[#261C14] shadow-[0_6px_0_0_#C5B8AC] hover:border-[#047857] hover:text-[#047857] hover:shadow-[0_7px_0_0_#064E3B] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#C5B8AC]'
+                                  : 'bg-[#F2ECE4] border-[#E6DFD5] text-[#8C7E72] shadow-[0_5px_0_0_#D8CDC2] hover:bg-[#EAE2D8] hover:text-[#6E6258] hover:shadow-[0_6px_0_0_#C5B8AC] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#D8CDC2]'
+                              }`}
+                              title={`Latihan ${lvl.level}: ${lvl.subjudul || lvl.namaLevel} (${
+                                isCompleted ? 'Tuntas' : isUnlocked ? 'Terbuka' : 'Terkunci'
+                              })`}
+                            >
+                              {/* Ikon di dalam node */}
+                              {isCompleted ? (
+                                <Check className="w-8 h-8 stroke-[3] group-hover:scale-110 transition-transform" />
+                              ) : isCurrent ? (
+                                <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-amber-300 group-hover:scale-110 transition-transform" />
+                              ) : isUnlocked ? (
+                                <div className="flex flex-col items-center group-hover:scale-105 transition-transform">
+                                  <span className="text-2xl font-black leading-none">{lvl.level}</span>
+                                  <span className="text-[10px] font-bold uppercase tracking-wide opacity-75 mt-0.5">Soal</span>
+                                </div>
+                              ) : (
+                                <div className="flex flex-col items-center opacity-75 group-hover:opacity-100 transition-opacity">
+                                  <Lock className="w-5 h-5 mb-0.5" />
+                                  <span className="text-[11px] font-bold leading-none">{lvl.level}</span>
+                                </div>
+                              )}
+
+                              {/* Badge Bintang jika Tuntas */}
+                              {isCompleted && (
+                                <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-amber-400 text-amber-950 border-2 border-white flex items-center justify-center text-xs font-black shadow-xs">
+                                  ★
+                                </div>
+                              )}
+                            </button>
+                          </div>
 
                           {/* Pill Judul Level (Hanya Indikator, Bukan Tombol) */}
                           <div

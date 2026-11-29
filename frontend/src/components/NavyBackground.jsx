@@ -118,7 +118,7 @@ const NavyBackground = () => {
 
         {/* Gelembung Bulat Utama Pojok Bawah */}
         <div
-          className="absolute bottom-28 right-44 sm:bottom-36 sm:right-64 w-14 h-14 sm:w-18 sm:h-18 rounded-full animate-float-reverse"
+          className="absolute bottom-28 right-44 sm:bottom-36 sm:right-64 w-14 h-14 sm:w-[72px] sm:h-[72px] rounded-full animate-float-reverse"
           style={{
             background: 'radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 60%, transparent 100%)',
             border: '1.5px solid rgba(255, 255, 255, 0.32)',
@@ -213,7 +213,7 @@ const NavyBackground = () => {
 
         {/* Gelembung Pojok Kiri Bawah */}
         <div
-          className="absolute bottom-28 left-40 sm:bottom-36 sm:left-60 w-13 h-13 sm:w-16 sm:h-16 rounded-full animate-float-reverse"
+          className="absolute bottom-28 left-40 sm:bottom-36 sm:left-60 w-[52px] h-[52px] sm:w-16 sm:h-16 rounded-full animate-float-reverse"
           style={{
             background: 'radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0.12) 65%, transparent 100%)',
             border: '1.5px solid rgba(255, 255, 255, 0.3)',
