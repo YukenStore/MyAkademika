@@ -1,11 +1,25 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, ShieldCheck, Menu, X, ChevronRight } from 'lucide-react';
+import {
+  LogOut,
+  ShieldCheck,
+  Menu,
+  X,
+  ChevronRight,
+  Download,
+  CheckCircle2,
+} from 'lucide-react';
 import { getUserProfileStats } from '../utils/activityTracker';
 import { getCharacterAvatar } from '../utils/characterAvatars';
 import { isAdminUser } from '../config/adminConfig';
+import {
+  getPwaInstallState,
+  subscribePwaInstall,
+  promptPwaInstall,
+} from '../utils/pwaInstall';
 import ProfileModal from './ProfileModal';
+import InstallAppModal from './InstallAppModal';
 
 /**
  * Komponen Navbar dengan Indikator Streak (Api Belajar) dan Menu Dropdown Garis Tiga di Pojok Kanan
@@ -16,6 +30,8 @@ const Navbar = () => {
 
   const [profileStats, setProfileStats] = useState(() => getUserProfileStats());
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState(false);
+  const [pwaState, setPwaState] = useState(() => getPwaInstallState());
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
@@ -25,14 +41,17 @@ const Navbar = () => {
 
   useEffect(() => {
     refreshStats();
+    setPwaState(getPwaInstallState());
 
     // Dengar event saat ada perubahan aktivitas belajar (EXP, level, gelar, streak)
     window.addEventListener('tka_profile_updated', refreshStats);
     window.addEventListener('storage', refreshStats);
+    const unsubscribePwa = subscribePwaInstall(setPwaState);
 
     return () => {
       window.removeEventListener('tka_profile_updated', refreshStats);
       window.removeEventListener('storage', refreshStats);
+      unsubscribePwa();
     };
   }, []);
 
@@ -63,6 +82,18 @@ const Navbar = () => {
     setIsMenuOpen(false);
     logout();
     navigate('/');
+  };
+
+  const handleInstallApp = async () => {
+    setIsMenuOpen(false);
+    if (pwaState.canPrompt) {
+      const result = await promptPwaInstall();
+      if (result.outcome === 'unavailable') {
+        setIsInstallModalOpen(true);
+      }
+      return;
+    }
+    setIsInstallModalOpen(true);
   };
 
   const displayName =
@@ -195,9 +226,34 @@ const Navbar = () => {
                       </button>
                     )}
 
+                    {/* Item 3: Install Aplikasi (PWA) */}
+                    {pwaState.isInstalled ? (
+                      <div className="w-full px-3 py-2.5 rounded-xl bg-emerald-950/50 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center justify-between select-none">
+                        <div className="flex items-center space-x-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                          <span>Aplikasi Terinstal</span>
+                        </div>
+                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">
+                          Aktif
+                        </span>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleInstallApp}
+                        className="w-full px-3 py-2.5 rounded-xl bg-[#0F2042] hover:bg-[#1E3A8A] border border-cyan-400/50 text-cyan-200 hover:text-white text-xs font-bold flex items-center justify-between transition-all cursor-pointer group"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <Download className="w-4 h-4 text-cyan-300 flex-shrink-0" />
+                          <span>Install Aplikasi</span>
+                        </div>
+                        <ChevronRight className="w-3.5 h-3.5 text-cyan-300/80 group-hover:translate-x-0.5 transition-transform" />
+                      </button>
+                    )}
+
                     <div className="h-px bg-blue-800/70 my-1" />
 
-                    {/* Item 3: Tombol Keluar (Logout) */}
+                    {/* Item 4: Tombol Keluar (Logout) */}
                     <button
                       type="button"
                       onClick={handleLogout}
@@ -221,6 +277,12 @@ const Navbar = () => {
         user={user}
         profileStats={profileStats}
         onProfileUpdated={refreshStats}
+      />
+
+      {/* Modal Panduan & Instalasi Aplikasi PWA */}
+      <InstallAppModal
+        isOpen={isInstallModalOpen}
+        onClose={() => setIsInstallModalOpen(false)}
       />
     </>
   );

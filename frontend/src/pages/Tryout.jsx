@@ -259,6 +259,7 @@ const Tryout = () => {
   const [isExamRunning, setIsExamRunning] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [isReviewMode, setIsReviewMode] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState('all'); // 'all' | 'wrong' | 'correct'
   const [scoreResult, setScoreResult] = useState(null);
   const [completedTryouts, setCompletedTryouts] = useState({});
   const [, setContentVersion] = useState(0);
@@ -365,6 +366,7 @@ const Tryout = () => {
     setIsExamRunning(true);
     setIsFinished(false);
     setIsReviewMode(false);
+    setReviewFilter('all');
     setScoreResult(null);
   };
 
@@ -390,6 +392,7 @@ const Tryout = () => {
     });
     setIsExamRunning(false);
     setIsFinished(true);
+    setReviewFilter('all');
     setIsReviewMode(true);
   };
 
@@ -1541,7 +1544,10 @@ const Tryout = () => {
                   {/* Tombol Aksi */}
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-2 pt-2">
                     <button
-                      onClick={() => setIsReviewMode(true)}
+                      onClick={() => {
+                        setReviewFilter('all');
+                        setIsReviewMode(true);
+                      }}
                       className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-white font-semibold text-xs transition-colors flex items-center justify-center space-x-2 cursor-pointer shadow-sm bg-[#C25E38] hover:bg-[#A94D2B]"
                     >
                       <Eye className="w-4 h-4" />
@@ -1561,30 +1567,113 @@ const Tryout = () => {
             })()}
 
             {/* TAHAP 5: Review Lengkap 30 Soal dengan Pembahasan */}
-            {activePackage && isFinished && isReviewMode && (
+            {activePackage && isFinished && isReviewMode && (() => {
+              const evaluatedQuestions = activePackage.soal.map((q, idx) => {
+                const userVal = userAnswers[idx];
+                const { isCorrect } = evaluateQuestionResult(q, userVal);
+                return { q, idx, userVal, isCorrect };
+              });
+              const correctCount = evaluatedQuestions.filter((item) => item.isCorrect).length;
+              const wrongCount = evaluatedQuestions.length - correctCount;
+              const filteredQuestions = evaluatedQuestions.filter((item) => {
+                if (reviewFilter === 'wrong') return !item.isCorrect;
+                if (reviewFilter === 'correct') return item.isCorrect;
+                return true;
+              });
+
+              return (
               <div className="max-w-3xl mx-auto space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#E6DFD5]">
-                  <div>
+                <div className="flex flex-col md:flex-row md:items-center justify-between pb-3 border-b border-[#E6DFD5] gap-3">
+                  <div className="min-w-0">
                     <h3 className="text-base font-semibold text-[#261C14]">
-                      Pembahasan 30 Soal {activePackage.namaPaket}
+                      Pembahasan {activePackage.soal.length} Soal {activePackage.namaPaket}
                     </h3>
                     <p className="text-xs text-[#6E6258]">
                       Cek kunci jawaban dan cara pengerjaan tiap soal di bawah ini.
                     </p>
                   </div>
-                  <button
-                    onClick={() => setIsReviewMode(false)}
-                    className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#FAF7F2] border border-[#E6DFD5] text-xs font-medium text-[#261C14] transition-colors cursor-pointer"
-                  >
-                    Kembali ke Skor
-                  </button>
+
+                  <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap flex-shrink-0 overflow-x-auto">
+                    <div className="flex items-center space-x-1 bg-[#F2ECE4] p-1 rounded-lg text-[11px] sm:text-xs font-medium flex-shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setReviewFilter('all')}
+                        className={`px-2 sm:px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                          reviewFilter === 'all'
+                            ? 'bg-white text-[#261C14] shadow-sm font-semibold'
+                            : 'text-[#6E6258] hover:text-[#261C14]'
+                        }`}
+                      >
+                        Semua ({evaluatedQuestions.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReviewFilter('wrong')}
+                        className={`px-2 sm:px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                          reviewFilter === 'wrong'
+                            ? 'bg-[#C93B3B] text-white font-semibold'
+                            : 'text-[#6E6258] hover:text-[#261C14]'
+                        }`}
+                      >
+                        Salah ({wrongCount})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setReviewFilter('correct')}
+                        className={`px-2 sm:px-2.5 py-1 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                          reviewFilter === 'correct'
+                            ? 'bg-[#286657] text-white font-semibold'
+                            : 'text-[#6E6258] hover:text-[#261C14]'
+                        }`}
+                      >
+                        Benar ({correctCount})
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsReviewMode(false)}
+                      className="px-2.5 sm:px-3 py-1.5 rounded-lg bg-white hover:bg-[#FAF7F2] border border-[#E6DFD5] text-[11px] sm:text-xs font-medium text-[#261C14] transition-colors cursor-pointer whitespace-nowrap flex-shrink-0"
+                    >
+                      Kembali ke Skor
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-4">
-                  {activePackage.soal.map((q, idx) => {
-                    const userVal = userAnswers[idx];
+                  {filteredQuestions.length === 0 ? (
+                    <div
+                      className={`p-6 rounded-xl border text-center space-y-1.5 ${
+                        reviewFilter === 'wrong'
+                          ? 'bg-[#E8F2EF] border-[#C5DDD6] text-[#286657]'
+                          : 'bg-[#FAF7F2] border-[#E6DFD5] text-[#6E6258]'
+                      }`}
+                    >
+                      {reviewFilter === 'wrong' ? (
+                        <>
+                          <CheckCircle2 className="w-7 h-7 mx-auto text-[#286657]" />
+                          <p className="text-sm font-semibold text-[#286657]">
+                            Hebat! Tidak ada jawaban yang salah.
+                          </p>
+                          <p className="text-xs text-[#286657]/80">
+                            Semua soal pada paket tryout ini berhasil kamu jawab dengan benar.
+                          </p>
+                        </>
+                      ) : (
+                        <>
+                          <XCircle className="w-7 h-7 mx-auto text-[#C93B3B]" />
+                          <p className="text-sm font-semibold text-[#261C14]">
+                            Belum ada jawaban yang benar pada paket ini.
+                          </p>
+                          <p className="text-xs text-[#6E6258]">
+                            Buka tab <strong>Salah</strong> atau <strong>Semua</strong> untuk mempelajari pembahasannya.
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  ) : (
+                    filteredQuestions.map(({ q, idx, userVal, isCorrect }) => {
                     const qType = q.type || q.tipe || 'mcq';
-                    const { isCorrect } = evaluateQuestionResult(q, userVal);
                     const options = q.options || q.pilihan || [];
 
                     return (
@@ -1811,10 +1900,12 @@ const Tryout = () => {
                         )}
                       </div>
                     );
-                  })}
+                  })
+                  )}
                 </div>
               </div>
-            )}
+              );
+            })()}
           </div>
         </div>
       </main>
